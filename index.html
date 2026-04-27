@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Lab: Feed the World | Science Revision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050a14;
+            --bg-card: rgba(15, 23, 42, 0.7);
+            --primary: #10b981;
+            --primary-glow: rgba(16, 185, 129, 0.4);
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+        }
+
+        /* --- Header & HUD --- */
+        header {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4), transparent);
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .logo span {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--text-dim);
+        }
+
+        .hud-stats {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .stat-item {
+            text-align: right;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5rem;
+            color: var(--text-main);
+        }
+
+        .xp-bar-container {
+            width: 200px;
+            height: 6px;
+            background: var(--glass);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        /* --- Main Content --- */
+        main {
+            flex: 1;
+            padding: 2rem;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        #screen-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            animation: screenIn 0.5s ease-out forwards;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        @keyframes screenIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* --- Dashboard Grid --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .module-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            padding: 2rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .module-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            background: rgba(16, 185, 129, 0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            opacity: 0.5;
+        }
+
+        .module-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .module-card h2 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.8rem;
+            color: var(--text-main);
+        }
+
+        .module-card p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .module-status {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* --- Quiz Interface --- */
+        .quiz-container {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            padding: 3rem;
+            border-radius: 30px;
+            width: 100%;
+            max-width: 800px;
+            backdrop-filter: blur(20px);
+            position: relative;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 2.5rem;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 1.2rem 1.5rem;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.08);
+            border-color: var(--secondary);
+            transform: translateX(10px);
+        }
+
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            background: var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.8rem;
+        }
+
+        /* --- Results Screen --- */
+        .results-card {
+            text-align: center;
+            padding: 4rem;
+        }
+
+        .results-card h2 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to bottom, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            background: var(--primary);
+            color: var(--bg-deep);
+            border: none;
+            padding: 1rem 3rem;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+
+        /* --- Floating Elements --- */
+        .lab-visual {
+            position: fixed;
+            bottom: -50px;
+            right: -50px;
+            font-size: 15rem;
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* --- Animations --- */
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .level-up-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: var(--bg-deep);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5rem;
+            z-index: 1000;
+            box-shadow: 0 0 50px rgba(245, 158, 11, 0.5);
+            animation: toastIn 0.5s ease-out, toastOut 0.5s ease-in 2.5s forwards;
+        }
+
+        @keyframes toastIn { from { top: -100px; } to { top: 20px; } }
+        @keyframes toastOut { from { top: 20px; opacity: 1; } to { top: -100px; opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="game.showDashboard()" style="cursor:pointer">
+            <h1>AGRI-LAB</h1>
+            <span>Project: Feed the World</span>
+        </div>
+        <div class="hud-stats">
+            <div class="stat-item">
+                <div class="stat-label">Clearance Level</div>
+                <div class="stat-value" id="level-val">1</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">XP / Rank: <span id="rank-name" style="color:var(--primary)">TRAINEE</span></div>
+                <div class="stat-value" id="xp-val">0</div>
+                <div class="xp-bar-container">
+                    <div class="xp-bar-fill" id="xp-bar"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="screen-container">
+            <!-- Dashboard Screen -->
+            <div id="screen-dashboard" class="screen active">
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    <h2 style="font-family:'Bebas Neue'; font-size: 3rem;">Lab Sectors</h2>
+                    <p style="color: var(--text-dim)">Select a mission to begin scientific revision.</p>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="module-card" onclick="game.startModule('biology')">
+                        <div class="module-icon">🌱</div>
+                        <h2>The Living Plant</h2>
+                        <p>Master human nutrition and the N-P-K system essential for global food security.</p>
+                        <div class="module-status">● Sector Active</div>
+                    </div>
+                    <div class="module-card" onclick="game.startModule('chemistry')">
+                        <div class="module-icon">🧪</div>
+                        <h2>The Soil Lab</h2>
+                        <p>Analyze pH levels, neutralization reactions, and identify minerals with flame tests.</p>
+                        <div class="module-status">● Sector Active</div>
+                    </div>
+                    <div class="module-card" onclick="game.startModule('environment')">
+                        <div class="module-icon">🌍</div>
+                        <h2>Global Harvest</h2>
+                        <p>Address industrial farming challenges and the impact of acid rain on our world.</p>
+                        <div class="module-status">● Sector Active</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="screen-quiz" class="screen">
+                <div class="quiz-container" id="quiz-container">
+                    <div class="question-meta">
+                        <span id="quiz-module-name">Sector</span>
+                        <span id="question-count">1/10</span>
+                    </div>
+                    <div class="question-text" id="question-text">
+                        Loading core systems...
+                    </div>
+                    <div class="options-grid" id="options-grid">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="screen-results" class="screen">
+                <div class="quiz-container results-card">
+                    <h2 id="result-title">MISSION COMPLETE</h2>
+                    <div class="score-display">
+                        Accuracy: <span id="accuracy-val" style="color:var(--primary)">0%</span>
+                    </div>
+                    <div id="xp-earned-msg" style="margin-bottom: 2rem; color: var(--text-dim);">
+                        +0 XP added to your scientific profile.
+                    </div>
+                    <button class="action-btn" onclick="game.showDashboard()">Return to Hub</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="lab-visual">🧬</div>
+
+    <script>
+        const QUESTIONS = {
+            biology: [
+                { q: "Which nutrient group provides us with a long-term store of energy?", a: ["Fats", "Carbohydrates", "Proteins", "Vitamins"], c: 0 },
+                { q: "What is the primary function of Proteins in the diet?", a: ["Energy", "Digestion", "Growth and Repair", "Healthy Bones"], c: 2 },
+                { q: "Which mineral is essential for healthy teeth and bones?", a: ["Iron", "Calcium", "Potassium", "Sodium"], c: 1 },
+                { q: "Lack of which nutrient leads to the disease Scurvy?", a: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"], c: 2 },
+                { q: "In the NPK system, what does the 'N' stand for?", a: ["Nickel", "Neon", "Nitrogen", "Niobium"], c: 2 },
+                { q: "Which element in fertilizer is most important for healthy leaf and foliage growth?", a: ["Nitrogen", "Phosphorus", "Potassium", "Calcium"], c: 0 },
+                { q: "Which element in fertilizer helps with root and flower development?", a: ["Nitrogen", "Phosphorus", "Potassium", "Zinc"], c: 1 },
+                { q: "What happens if a plant doesn't get enough Potassium (K)?", a: ["Yellow leaves", "Poor roots", "Poor growth and disease resistance", "Too many flowers"], c: 2 },
+                { q: "What is Fiber needed for in the human body?", a: ["Energy", "Building muscle", "Helping food pass through the gut", "Vision"], c: 2 },
+                { q: "Why is Water essential for our bodies?", a: ["Energy storage", "Chemical reactions and transport", "Keeping bones hard", "Insulation"], c: 1 },
+                { q: "Why is there an increasing global need for synthetic fertilisers?", a: ["To change the soil color", "Because the global population is rapidly growing", "To make plants grow smaller", "To stop weeds from growing"], c: 1 },
+                { q: "Approximately what percentage of Nitrogen is found in organic sheep manure?", a: ["1%", "8%", "50%", "99%"], c: 1 }
+            ],
+            chemistry: [
+                { q: "What is the name of the scale used to measure how acidic or alkaline a substance is?", a: ["Celsius Scale", "pH Scale", "Richter Scale", "Newton Scale"], c: 1 },
+                { q: "What pH number represents a 'Neutral' substance like water?", a: ["pH 1", "pH 14", "pH 7", "pH 0"], c: 2 },
+                { q: "A substance with a pH of 2 is categorized as a:", a: ["Strong Acid", "Weak Acid", "Neutral", "Strong Alkali"], c: 0 },
+                { q: "Which indicator is made from lichens and turns red in acid and blue in alkali?", a: ["Universal Indicator", "Phenolphthalein", "Litmus", "Methyl Orange"], c: 2 },
+                { q: "What is the result of reacting an Acid with an Alkali?", a: ["Explosion", "Salt + Water", "More Acid", "Oxygen Gas"], c: 1 },
+                { q: "If you react Hydrochloric Acid with Sodium Hydroxide, what salt is produced?", a: ["Sodium Nitrate", "Sodium Sulfate", "Sodium Chloride", "Sodium Phosphate"], c: 2 },
+                { q: "Which acid would you use to make a 'Nitrate' salt?", a: ["Sulfuric Acid", "Hydrochloric Acid", "Nitric Acid", "Phosphoric Acid"], c: 2 },
+                { q: "When performing a Flame Test, what color does Sodium produce?", a: ["Red", "Bright Orange", "Pinkish/Lilac", "Green"], c: 1 },
+                { q: "In a Flame Test, which metal salt produces a Green flame?", a: ["Lithium", "Sodium", "Potassium", "Copper"], c: 3 },
+                { q: "What do farmers add to acidic soil to neutralize it?", a: ["Salt", "Vinegar", "Lime (from limestone)", "Bleach"], c: 2 },
+                { q: "What color does Red Cabbage indicator turn when mixed with an Alkali?", a: ["Red", "Purple", "Green", "Orange"], c: 2 },
+                { q: "Which of the following is a natural indicator extracted from lichens?", a: ["Phenolphthalein", "Litmus", "Methyl Orange", "Universal Indicator"], c: 1 },
+                { q: "If you react Sulfuric Acid with Potassium Hydroxide, what fertiliser is made?", a: ["Potassium Chloride", "Potassium Nitrate", "Potassium Sulfate", "Ammonium Sulfate"], c: 2 },
+                { q: "What is the result of reacting Hydrochloric Acid with Ammonium Hydroxide?", a: ["Ammonium Chloride", "Sodium Chloride", "Ammonium Nitrate", "Ammonium Sulfate"], c: 0 },
+                { q: "In a flame test, which metal produces a Red flame?", a: ["Sodium", "Potassium", "Lithium", "Copper"], c: 2 },
+                { q: "In a flame test, which metal produces a Pinkish-Red (purple) flame?", a: ["Sodium", "Potassium", "Lithium", "Copper"], c: 1 },
+                { q: "What do you apply to treat an acidic bee sting?", a: ["Strong Acid", "Weak Acid (vinegar)", "Weak Alkali (bicarbonate of soda)", "Strong Alkali"], c: 2 },
+                { q: "What do you apply to treat an alkaline wasp sting?", a: ["Weak Acid (vinegar)", "Strong Acid", "Weak Alkali", "Water"], c: 0 }
+            ],
+            environment: [
+                { q: "Which two gases are primarily responsible for causing Acid Rain?", a: ["Oxygen and Nitrogen", "Sulfur Dioxide and Nitrogen Dioxide", "Carbon Dioxide and Methane", "Helium and Argon"], c: 1 },
+                { q: "Where do the gases that cause Acid Rain mainly come from?", a: ["Trees", "Volcanoes", "Burning Fossil Fuels", "The Ocean"], c: 2 },
+                { q: "What effect does Acid Rain have on limestone buildings?", a: ["Makes them stronger", "It slowly eats them away (corrosion)", "Turns them green", "No effect"], c: 1 },
+                { q: "How can farmers create Lime from limestone?", a: ["Soaking it in water", "Freezing it", "Roasting it in a blue Bunsen flame", "Crushing it with a hammer"], c: 2 },
+                { q: "What type of reaction happens when Lime is added to acidic soil?", a: ["Acidification", "Neutralization", "Oxidation", "Fermentation"], c: 1 },
+                { q: "Why is it important for farmers to control soil pH?", a: ["To change the color of the soil", "To make the soil look pretty", "So plants can absorb nutrients effectively", "To stop it from raining"], c: 2 },
+                { q: "Acid rain can damage which part of a plant directly?", a: ["Roots", "Seeds", "Leaves", "Inside of the stem"], c: 2 },
+                { q: "Which of these is a weak alkali?", a: ["pH 1", "pH 13", "pH 9", "pH 4"], c: 2 },
+                { q: "Universal Indicator is special because it can show...", a: ["Only if it is acid", "Only if it is neutral", "The exact pH number based on color", "If the liquid is safe to drink"], c: 2 },
+                { q: "A 'Strong Alkali' would have a pH of approximately...", a: ["1", "14", "7", "5"], c: 1 },
+                { q: "Which crop prefers a slightly acidic soil pH between 4.5 and 6.0?", a: ["Mint", "Potatoes", "Cabbage", "Carrots"], c: 1 },
+                { q: "Which crop prefers a neutral to slightly alkaline soil pH between 7.0 and 8.0?", a: ["Potatoes", "Mint", "Strawberries", "Blueberries"], c: 1 },
+                { q: "Why must farmers be careful about the exact pH of their soil?", a: ["Different plants have specific pH preferences for absorbing nutrients", "To make the soil softer to dig", "To prevent rain from falling", "It changes the color of the crops"], c: 0 }
+            ]
+        };
+
+        const RANKS = [
+            "TRAINEE",
+            "LAB ASSISTANT",
+            "JUNIOR SCIENTIST",
+            "SOIL ANALYST",
+            "CROP SPECIALIST",
+            "LAB SUPERVISOR",
+            "SENIOR RESEARCHER",
+            "HEAD OF AGRI-TECH",
+            "GLOBAL HARVEST DIRECTOR",
+            "SCIENTIFIC MASTERMIND"
+        ];
+
+        class AgriLabGame {
+            constructor() {
+                this.xp = parseInt(localStorage.getItem('agri_xp')) || 0;
+                this.level = Math.floor(this.xp / 1000) + 1;
+                this.currentModule = null;
+                this.currentQuestionIdx = 0;
+                this.correctAnswers = 0;
+                this.isAnswering = false;
+
+                this.init();
+            }
+
+            init() {
+                this.updateHUD();
+                this.showDashboard();
+            }
+
+            updateHUD() {
+                const xpForNext = this.level * 1000;
+                const xpInLevel = this.xp % 1000;
+                const progress = (xpInLevel / 1000) * 100;
+
+                document.getElementById('xp-val').innerText = this.xp.toLocaleString();
+                document.getElementById('level-val').innerText = this.level;
+                document.getElementById('xp-bar').style.width = `${progress}%`;
+                
+                const rankIdx = Math.min(this.level - 1, RANKS.length - 1);
+                document.getElementById('rank-name').innerText = RANKS[rankIdx];
+
+                localStorage.setItem('agri_xp', this.xp);
+            }
+
+            showScreen(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(`screen-${id}`).classList.add('active');
+            }
+
+            showDashboard() {
+                this.showScreen('dashboard');
+            }
+
+            startModule(moduleKey) {
+                this.currentModule = moduleKey;
+                this.currentQuestionIdx = 0;
+                this.correctAnswers = 0;
+                
+                document.getElementById('quiz-module-name').innerText = moduleKey.toUpperCase() + " SECTOR";
+                this.renderQuestion();
+                this.showScreen('quiz');
+            }
+
+            renderQuestion() {
+                this.isAnswering = false;
+                const questions = QUESTIONS[this.currentModule];
+                const q = questions[this.currentQuestionIdx];
+
+                document.getElementById('question-count').innerText = `${this.currentQuestionIdx + 1}/${questions.length}`;
+                document.getElementById('question-text').innerText = q.q;
+
+                const optionsGrid = document.getElementById('options-grid');
+                optionsGrid.innerHTML = '';
+
+                q.a.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerHTML = `
+                        <div class="option-letter">${String.fromCharCode(65 + i)}</div>
+                        <div class="option-text">${opt}</div>
+                    `;
+                    btn.onclick = () => this.handleAnswer(i, btn);
+                    optionsGrid.appendChild(btn);
+                });
+            }
+
+            handleAnswer(idx, btn) {
+                if (this.isAnswering) return;
+                this.isAnswering = true;
+
+                const q = QUESTIONS[this.currentModule][this.currentQuestionIdx];
+                const options = document.querySelectorAll('.option-btn');
+
+                if (idx === q.c) {
+                    btn.classList.add('correct');
+                    this.correctAnswers++;
+                    this.addXP(50);
+                } else {
+                    btn.classList.add('wrong');
+                    options[q.c].classList.add('correct');
+                    document.getElementById('quiz-container').classList.add('shake');
+                    setTimeout(() => document.getElementById('quiz-container').classList.remove('shake'), 500);
+                }
+
+                setTimeout(() => {
+                    this.currentQuestionIdx++;
+                    if (this.currentQuestionIdx < QUESTIONS[this.currentModule].length) {
+                        this.renderQuestion();
+                    } else {
+                        this.completeModule();
+                    }
+                }, 1500);
+            }
+
+            addXP(amt) {
+                const oldLevel = this.level;
+                this.xp += amt;
+                this.level = Math.floor(this.xp / 1000) + 1;
+
+                if (this.level > oldLevel) {
+                    this.triggerLevelUp();
+                }
+                this.updateHUD();
+            }
+
+            triggerLevelUp() {
+                const toast = document.createElement('div');
+                toast.className = 'level-up-toast';
+                toast.innerText = `LEVEL UP! REACHED CLEARANCE LEVEL ${this.level}`;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            }
+
+            completeModule() {
+                const questions = QUESTIONS[this.currentModule];
+                const accuracy = Math.round((this.correctAnswers / questions.length) * 100);
+                const xpBonus = this.correctAnswers * 100;
+                
+                this.addXP(xpBonus);
+
+                document.getElementById('accuracy-val').innerText = `${accuracy}%`;
+                document.getElementById('xp-earned-msg').innerText = `Success! You earned +${xpBonus} XP bonus for your scientific contributions.`;
+                
+                if (accuracy === 100) {
+                    document.getElementById('result-title').innerText = "PERFECT MISSION";
+                    document.getElementById('result-title').style.color = "var(--primary)";
+                } else if (accuracy >= 70) {
+                    document.getElementById('result-title').innerText = "MISSION SUCCESS";
+                } else {
+                    document.getElementById('result-title').innerText = "MISSION DEBRIEF";
+                }
+
+                this.showScreen('results');
+            }
+        }
+
+        const game = new AgriLabGame();
+    </script>
+</body>
+</html>
